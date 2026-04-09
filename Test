@@ -1,0 +1,1019 @@
+import React, { useState, useMemo, useEffect, useRef } from 'react';
+import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, AreaChart, Area, Legend, LineChart, Line } from 'recharts';
+import { AlertTriangle, TrendingUp, TrendingDown, Users, Home, DollarSign, MapPin, ChevronDown, ChevronUp, X, Filter, ArrowUpRight, ArrowDownRight, Map, List } from 'lucide-react';
+
+const TRACTS = [{"geoid":47157002500,"name":"Tract 25.0","tractNum":"25.0","distance":1.54,"riskScore":100,"riskCategory":"Critical","income2024":43852,"rent2024":1080,"homeValue2024":301700,"rentBurden2024":63.8,"pctBlack2024":29.1,"pctWhite2024":40.2,"income2019":38092,"rent2019":752,"rentBurden2019":44.5,"pctBlack2019":46.0,"pctWhite2019":46.0,"incomeChange":5760,"incomeChangePct":15.1,"rentChange":328,"rentChangePct":43.6,"blackPopChange":-16.9},{"geoid":47157001500,"name":"Tract 15.0","tractNum":"15.0","distance":0.84,"riskScore":95,"riskCategory":"Critical","income2024":36752,"rent2024":1033,"homeValue2024":104200,"rentBurden2024":74.0,"pctBlack2024":59.6,"pctWhite2024":28.3,"income2019":30913,"rent2019":780,"rentBurden2019":47.8,"pctBlack2019":75.6,"pctWhite2019":15.1,"incomeChange":5839,"incomeChangePct":18.9,"rentChange":253,"rentChangePct":32.4,"blackPopChange":-16.0},{"geoid":47157006300,"name":"Tract 63.0","tractNum":"63.0","distance":2.32,"riskScore":90,"riskCategory":"Critical","income2024":77917,"rent2024":1457,"homeValue2024":304400,"rentBurden2024":61.3,"pctBlack2024":24.2,"pctWhite2024":65.6,"income2019":59764,"rent2019":927,"rentBurden2019":33.2,"pctBlack2019":33.8,"pctWhite2019":65.3,"incomeChange":18153,"incomeChangePct":30.4,"rentChange":530,"rentChangePct":57.2,"blackPopChange":-9.6},{"geoid":47157006200,"name":"Tract 62.0","tractNum":"62.0","distance":2.77,"riskScore":90,"riskCategory":"Critical","income2024":39181,"rent2024":1145,"homeValue2024":77200,"rentBurden2024":58.2,"pctBlack2024":80.1,"pctWhite2024":6.2,"income2019":31654,"rent2019":838,"rentBurden2019":43.7,"pctBlack2019":95.7,"pctWhite2019":3.5,"incomeChange":7527,"incomeChangePct":23.8,"rentChange":307,"rentChangePct":36.6,"blackPopChange":-15.6},{"geoid":47157005000,"name":"Tract 50.0","tractNum":"50.0","distance":4.16,"riskScore":90,"riskCategory":"Critical","income2024":12132,"rent2024":751,"homeValue2024":null,"rentBurden2024":72.3,"pctBlack2024":92.5,"pctWhite2024":7.5,"income2019":14878,"rent2019":526,"rentBurden2019":51.0,"pctBlack2019":98.2,"pctWhite2019":1.8,"incomeChange":-2746,"incomeChangePct":-18.5,"rentChange":225,"rentChangePct":42.8,"blackPopChange":-5.7},{"geoid":47157003700,"name":"Tract 37.0","tractNum":"37.0","distance":2.53,"riskScore":85,"riskCategory":"Critical","income2024":17266,"rent2024":939,"homeValue2024":null,"rentBurden2024":54.4,"pctBlack2024":58.3,"pctWhite2024":28.3,"income2019":15222,"rent2019":503,"rentBurden2019":48.9,"pctBlack2019":65.5,"pctWhite2019":20.7,"incomeChange":2044,"incomeChangePct":13.4,"rentChange":436,"rentChangePct":86.7,"blackPopChange":-7.2},{"geoid":47157003900,"name":"Tract 39.0","tractNum":"39.0","distance":2.88,"riskScore":80,"riskCategory":"Critical","income2024":19139,"rent2024":978,"homeValue2024":null,"rentBurden2024":45.7,"pctBlack2024":69.9,"pctWhite2024":16.7,"income2019":16821,"rent2019":723,"rentBurden2019":33.1,"pctBlack2019":75.0,"pctWhite2019":17.7,"incomeChange":2318,"incomeChangePct":13.8,"rentChange":255,"rentChangePct":35.3,"blackPopChange":-5.1},{"geoid":47157005900,"name":"Tract 59.0","tractNum":"59.0","distance":4.04,"riskScore":80,"riskCategory":"Critical","income2024":14982,"rent2024":913,"homeValue2024":61800,"rentBurden2024":70.6,"pctBlack2024":92.4,"pctWhite2024":3.2,"income2019":23942,"rent2019":739,"rentBurden2019":65.0,"pctBlack2019":99.1,"pctWhite2019":0.6,"incomeChange":-8960,"incomeChangePct":-37.4,"rentChange":174,"rentChangePct":23.5,"blackPopChange":-6.7},{"geoid":47157000400,"name":"Tract 4.0","tractNum":"4.0","distance":2.31,"riskScore":80,"riskCategory":"Critical","income2024":23370,"rent2024":991,"homeValue2024":50800,"rentBurden2024":71.5,"pctBlack2024":94.6,"pctWhite2024":1.1,"income2019":26121,"rent2019":679,"rentBurden2019":62.0,"pctBlack2019":98.3,"pctWhite2019":1.7,"incomeChange":-2751,"incomeChangePct":-10.5,"rentChange":312,"rentChangePct":45.9,"blackPopChange":-3.7},{"geoid":47157000700,"name":"Tract 7.0","tractNum":"7.0","distance":1.03,"riskScore":80,"riskCategory":"Critical","income2024":30519,"rent2024":976,"homeValue2024":95200,"rentBurden2024":67.7,"pctBlack2024":89.2,"pctWhite2024":6.1,"income2019":19137,"rent2019":590,"rentBurden2019":66.0,"pctBlack2019":96.2,"pctWhite2019":3.8,"incomeChange":11382,"incomeChangePct":59.5,"rentChange":386,"rentChangePct":65.4,"blackPopChange":-7.0},{"geoid":47157002100,"name":"Tract 21.0","tractNum":"21.0","distance":3.18,"riskScore":75,"riskCategory":"Critical","income2024":31369,"rent2024":1027,"homeValue2024":176400,"rentBurden2024":57.2,"pctBlack2024":78.0,"pctWhite2024":7.5,"income2019":30893,"rent2019":680,"rentBurden2019":48.0,"pctBlack2019":81.1,"pctWhite2019":14.7,"incomeChange":476,"incomeChangePct":1.5,"rentChange":347,"rentChangePct":51.0,"blackPopChange":-3.1},{"geoid":47157001400,"name":"Tract 14.0","tractNum":"14.0","distance":1.55,"riskScore":75,"riskCategory":"Critical","income2024":24922,"rent2024":895,"homeValue2024":54300,"rentBurden2024":59.8,"pctBlack2024":64.6,"pctWhite2024":10.9,"income2019":29583,"rent2019":767,"rentBurden2019":45.7,"pctBlack2019":92.3,"pctWhite2019":3.0,"incomeChange":-4661,"incomeChangePct":-15.8,"rentChange":128,"rentChangePct":16.7,"blackPopChange":-27.7},{"geoid":47157005700,"name":"Tract 57.0","tractNum":"57.0","distance":4.5,"riskScore":75,"riskCategory":"Critical","income2024":29014,"rent2024":956,"homeValue2024":41600,"rentBurden2024":56.9,"pctBlack2024":96.4,"pctWhite2024":2.4,"income2019":28333,"rent2019":719,"rentBurden2019":38.6,"pctBlack2019":97.2,"pctWhite2019":2.1,"incomeChange":681,"incomeChangePct":2.4,"rentChange":237,"rentChangePct":33.0,"blackPopChange":-0.8},{"geoid":47157003800,"name":"Tract 38.0","tractNum":"38.0","distance":2.37,"riskScore":75,"riskCategory":"Critical","income2024":20560,"rent2024":910,"homeValue2024":null,"rentBurden2024":53.4,"pctBlack2024":59.5,"pctWhite2024":26.8,"income2019":11486,"rent2019":557,"rentBurden2019":44.7,"pctBlack2019":72.1,"pctWhite2019":21.5,"incomeChange":9074,"incomeChangePct":79.0,"rentChange":353,"rentChangePct":63.4,"blackPopChange":-12.6},{"geoid":47157007300,"name":"Tract 73.0","tractNum":"73.0","distance":3.73,"riskScore":75,"riskCategory":"Critical","income2024":36908,"rent2024":955,"homeValue2024":356200,"rentBurden2024":58.7,"pctBlack2024":23.5,"pctWhite2024":58.8,"income2019":20904,"rent2019":639,"rentBurden2019":53.8,"pctBlack2019":37.4,"pctWhite2019":50.6,"incomeChange":16004,"incomeChangePct":76.6,"rentChange":316,"rentChangePct":49.5,"blackPopChange":-13.9},{"geoid":47157009902,"name":"Tract 99.02","tractNum":"99.02","distance":4.53,"riskScore":75,"riskCategory":"Critical","income2024":20563,"rent2024":1069,"homeValue2024":58200,"rentBurden2024":55.8,"pctBlack2024":76.6,"pctWhite2024":22.1,"income2019":20000,"rent2019":720,"rentBurden2019":68.6,"pctBlack2019":78.1,"pctWhite2019":21.2,"incomeChange":563,"incomeChangePct":2.8,"rentChange":349,"rentChangePct":48.5,"blackPopChange":-1.5},{"geoid":47157002800,"name":"Tract 28.0","tractNum":"28.0","distance":1.88,"riskScore":70,"riskCategory":"Critical","income2024":30862,"rent2024":916,"homeValue2024":126100,"rentBurden2024":43.9,"pctBlack2024":68.0,"pctWhite2024":19.7,"income2019":17142,"rent2019":666,"rentBurden2019":61.8,"pctBlack2019":83.8,"pctWhite2019":12.7,"incomeChange":13720,"incomeChangePct":80.0,"rentChange":250,"rentChangePct":37.5,"blackPopChange":-15.8},{"geoid":47157003600,"name":"Tract 36.0","tractNum":"36.0","distance":1.88,"riskScore":70,"riskCategory":"Critical","income2024":28150,"rent2024":862,"homeValue2024":281800,"rentBurden2024":50.7,"pctBlack2024":24.4,"pctWhite2024":61.3,"income2019":28821,"rent2019":770,"rentBurden2019":35.4,"pctBlack2019":37.8,"pctWhite2019":55.9,"incomeChange":-671,"incomeChangePct":-2.3,"rentChange":92,"rentChangePct":11.9,"blackPopChange":-13.4},{"geoid":47157000200,"name":"Tract 2.0","tractNum":"2.0","distance":3.22,"riskScore":70,"riskCategory":"Critical","income2024":23231,"rent2024":979,"homeValue2024":null,"rentBurden2024":80.0,"pctBlack2024":90.7,"pctWhite2024":2.5,"income2019":14841,"rent2019":731,"rentBurden2019":79.7,"pctBlack2019":97.0,"pctWhite2019":0.0,"incomeChange":8390,"incomeChangePct":56.5,"rentChange":248,"rentChangePct":33.9,"blackPopChange":-6.3},{"geoid":47157001100,"name":"Tract 11.0","tractNum":"11.0","distance":2.88,"riskScore":70,"riskCategory":"Critical","income2024":25667,"rent2024":1226,"homeValue2024":60200,"rentBurden2024":60.5,"pctBlack2024":29.6,"pctWhite2024":7.5,"income2019":24984,"rent2019":855,"rentBurden2019":47.7,"pctBlack2019":28.1,"pctWhite2019":51.9,"incomeChange":683,"incomeChangePct":2.7,"rentChange":371,"rentChangePct":43.4,"blackPopChange":1.5},{"geoid":47157004300,"name":"Tract 43.0","tractNum":"43.0","distance":4.57,"riskScore":70,"riskCategory":"Critical","income2024":79078,"rent2024":1585,"homeValue2024":391600,"rentBurden2024":22.4,"pctBlack2024":16.3,"pctWhite2024":69.0,"income2019":91875,"rent2019":1274,"rentBurden2019":26.8,"pctBlack2019":35.2,"pctWhite2019":59.8,"incomeChange":-12797,"incomeChangePct":-13.9,"rentChange":311,"rentChangePct":24.4,"blackPopChange":-18.9},{"geoid":47157011500,"name":"Tract 115.0","tractNum":"115.0","distance":3.29,"riskScore":70,"riskCategory":"Critical","income2024":27460,"rent2024":832,"homeValue2024":60300,"rentBurden2024":60.4,"pctBlack2024":98.0,"pctWhite2024":0.5,"income2019":24712,"rent2019":624,"rentBurden2019":47.0,"pctBlack2019":86.9,"pctWhite2019":13.1,"incomeChange":2748,"incomeChangePct":11.1,"rentChange":208,"rentChangePct":33.3,"blackPopChange":11.1},{"geoid":47157002700,"name":"Tract 27.0","tractNum":"27.0","distance":1.06,"riskScore":70,"riskCategory":"Critical","income2024":64122,"rent2024":1148,"homeValue2024":252300,"rentBurden2024":20.5,"pctBlack2024":26.6,"pctWhite2024":68.8,"income2019":45430,"rent2019":784,"rentBurden2019":50.1,"pctBlack2019":51.9,"pctWhite2019":35.1,"incomeChange":18692,"incomeChangePct":41.1,"rentChange":364,"rentChangePct":46.4,"blackPopChange":-25.3},{"geoid":47157007400,"name":"Tract 74.0","tractNum":"74.0","distance":4.16,"riskScore":65,"riskCategory":"High","income2024":38201,"rent2024":1171,"homeValue2024":166200,"rentBurden2024":64.6,"pctBlack2024":31.7,"pctWhite2024":46.5,"income2019":32207,"rent2019":863,"rentBurden2019":57.3,"pctBlack2019":19.7,"pctWhite2019":74.0,"incomeChange":5994,"incomeChangePct":18.6,"rentChange":308,"rentChangePct":35.7,"blackPopChange":12.0},{"geoid":47157007200,"name":"Tract 72.0","tractNum":"72.0","distance":2.95,"riskScore":65,"riskCategory":"High","income2024":88411,"rent2024":1694,"homeValue2024":303200,"rentBurden2024":58.1,"pctBlack2024":11.9,"pctWhite2024":79.1,"income2019":79813,"rent2019":1294,"rentBurden2019":38.6,"pctBlack2019":4.3,"pctWhite2019":92.3,"incomeChange":8598,"incomeChangePct":10.8,"rentChange":400,"rentChangePct":30.9,"blackPopChange":7.6},{"geoid":47157003300,"name":"Tract 33.0","tractNum":"33.0","distance":1.82,"riskScore":65,"riskCategory":"High","income2024":101063,"rent2024":1580,"homeValue2024":302200,"rentBurden2024":52.0,"pctBlack2024":15.7,"pctWhite2024":72.6,"income2019":92500,"rent2019":1045,"rentBurden2019":36.3,"pctBlack2019":0.5,"pctWhite2019":94.8,"incomeChange":8563,"incomeChangePct":9.3,"rentChange":535,"rentChangePct":51.2,"blackPopChange":15.2},{"geoid":47157011700,"name":"Tract 117.0","tractNum":"117.0","distance":4.99,"riskScore":65,"riskCategory":"High","income2024":43875,"rent2024":798,"homeValue2024":123900,"rentBurden2024":54.0,"pctBlack2024":83.8,"pctWhite2024":12.9,"income2019":22039,"rent2019":615,"rentBurden2019":69.5,"pctBlack2019":94.4,"pctWhite2019":5.6,"incomeChange":21836,"incomeChangePct":99.1,"rentChange":183,"rentChangePct":29.8,"blackPopChange":-10.6},{"geoid":47157003100,"name":"Tract 31.0","tractNum":"31.0","distance":1.5,"riskScore":65,"riskCategory":"High","income2024":67792,"rent2024":1194,"homeValue2024":291500,"rentBurden2024":50.2,"pctBlack2024":20.1,"pctWhite2024":68.1,"income2019":60083,"rent2019":802,"rentBurden2019":25.4,"pctBlack2019":19.7,"pctWhite2019":72.5,"incomeChange":7709,"incomeChangePct":12.8,"rentChange":392,"rentChangePct":48.9,"blackPopChange":0.4},{"geoid":47157006700,"name":"Tract 67.0","tractNum":"67.0","distance":2.86,"riskScore":65,"riskCategory":"High","income2024":31559,"rent2024":989,"homeValue2024":75200,"rentBurden2024":57.5,"pctBlack2024":98.5,"pctWhite2024":0.5,"income2019":30667,"rent2019":755,"rentBurden2019":48.9,"pctBlack2019":96.6,"pctWhite2019":2.1,"incomeChange":892,"incomeChangePct":2.9,"rentChange":234,"rentChangePct":31.0,"blackPopChange":1.9},{"geoid":47157001700,"name":"Tract 17.0","tractNum":"17.0","distance":0.94,"riskScore":65,"riskCategory":"High","income2024":62520,"rent2024":1364,"homeValue2024":203800,"rentBurden2024":44.1,"pctBlack2024":42.9,"pctWhite2024":45.5,"income2019":54866,"rent2019":1090,"rentBurden2019":45.0,"pctBlack2019":50.0,"pctWhite2019":43.3,"incomeChange":7654,"incomeChangePct":14.0,"rentChange":274,"rentChangePct":25.1,"blackPopChange":-7.1},{"geoid":47157000900,"name":"Tract 9.0","tractNum":"9.0","distance":1.11,"riskScore":65,"riskCategory":"High","income2024":36958,"rent2024":1045,"homeValue2024":83100,"rentBurden2024":59.0,"pctBlack2024":77.6,"pctWhite2024":5.3,"income2019":19609,"rent2019":859,"rentBurden2019":69.1,"pctBlack2019":94.6,"pctWhite2019":2.6,"incomeChange":17349,"incomeChangePct":88.5,"rentChange":186,"rentChangePct":21.7,"blackPopChange":-17.0},{"geoid":47157008700,"name":"Tract 87.0","tractNum":"87.0","distance":4.1,"riskScore":60,"riskCategory":"High","income2024":45282,"rent2024":1139,"homeValue2024":133000,"rentBurden2024":67.3,"pctBlack2024":23.0,"pctWhite2024":37.8,"income2019":44342,"rent2019":912,"rentBurden2019":33.8,"pctBlack2019":8.5,"pctWhite2019":72.6,"incomeChange":940,"incomeChangePct":2.1,"rentChange":227,"rentChangePct":24.9,"blackPopChange":14.5},{"geoid":47157007810,"name":"Tract 78.1","tractNum":"78.1","distance":4.32,"riskScore":60,"riskCategory":"High","income2024":29630,"rent2024":931,"homeValue2024":75800,"rentBurden2024":66.1,"pctBlack2024":96.6,"pctWhite2024":2.7,"income2019":18854,"rent2019":711,"rentBurden2019":53.6,"pctBlack2019":98.9,"pctWhite2019":0.6,"incomeChange":10776,"incomeChangePct":57.2,"rentChange":220,"rentChangePct":30.9,"blackPopChange":-2.3},{"geoid":47157002900,"name":"Tract 29.0","tractNum":"29.0","distance":3.21,"riskScore":60,"riskCategory":"High","income2024":104821,"rent2024":1283,"homeValue2024":465700,"rentBurden2024":58.1,"pctBlack2024":3.7,"pctWhite2024":82.8,"income2019":91696,"rent2019":984,"rentBurden2019":41.1,"pctBlack2019":2.8,"pctWhite2019":95.4,"incomeChange":13125,"incomeChangePct":14.3,"rentChange":299,"rentChangePct":30.4,"blackPopChange":0.9},{"geoid":47157007000,"name":"Tract 70.0","tractNum":"70.0","distance":3.43,"riskScore":60,"riskCategory":"High","income2024":23653,"rent2024":1091,"homeValue2024":103700,"rentBurden2024":65.4,"pctBlack2024":69.2,"pctWhite2024":21.9,"income2019":27423,"rent2019":907,"rentBurden2019":61.9,"pctBlack2019":68.9,"pctWhite2019":27.0,"incomeChange":-3770,"incomeChangePct":-13.7,"rentChange":184,"rentChangePct":20.3,"blackPopChange":0.3},{"geoid":47157010120,"name":"Tract 101.2","tractNum":"101.2","distance":3.59,"riskScore":60,"riskCategory":"High","income2024":26112,"rent2024":1025,"homeValue2024":79000,"rentBurden2024":39.3,"pctBlack2024":88.7,"pctWhite2024":5.2,"income2019":25987,"rent2019":749,"rentBurden2019":57.6,"pctBlack2019":91.3,"pctWhite2019":5.4,"incomeChange":125,"incomeChangePct":0.5,"rentChange":276,"rentChangePct":36.8,"blackPopChange":-2.6},{"geoid":47157008110,"name":"Tract 81.1","tractNum":"81.1","distance":4.83,"riskScore":60,"riskCategory":"High","income2024":31354,"rent2024":906,"homeValue2024":78400,"rentBurden2024":44.1,"pctBlack2024":71.4,"pctWhite2024":0.4,"income2019":18986,"rent2019":696,"rentBurden2019":58.7,"pctBlack2019":79.2,"pctWhite2019":13.2,"incomeChange":12368,"incomeChangePct":65.1,"rentChange":210,"rentChangePct":30.2,"blackPopChange":-7.8},{"geoid":47157008600,"name":"Tract 86.0","tractNum":"86.0","distance":4.39,"riskScore":60,"riskCategory":"High","income2024":88519,"rent2024":1378,"homeValue2024":390100,"rentBurden2024":35.0,"pctBlack2024":7.8,"pctWhite2024":80.2,"income2019":105000,"rent2019":776,"rentBurden2019":54.5,"pctBlack2019":12.3,"pctWhite2019":85.2,"incomeChange":-16481,"incomeChangePct":-15.7,"rentChange":602,"rentChangePct":77.6,"blackPopChange":-4.5},{"geoid":47157008900,"name":"Tract 89.0","tractNum":"89.0","distance":4.05,"riskScore":60,"riskCategory":"High","income2024":41635,"rent2024":1120,"homeValue2024":76400,"rentBurden2024":32.9,"pctBlack2024":24.5,"pctWhite2024":32.7,"income2019":26312,"rent2019":827,"rentBurden2019":56.3,"pctBlack2019":34.8,"pctWhite2019":45.4,"incomeChange":15323,"incomeChangePct":58.2,"rentChange":293,"rentChangePct":35.4,"blackPopChange":-10.3},{"geoid":47157003200,"name":"Tract 32.0","tractNum":"32.0","distance":1.21,"riskScore":60,"riskCategory":"High","income2024":49013,"rent2024":1125,"homeValue2024":286000,"rentBurden2024":53.8,"pctBlack2024":26.1,"pctWhite2024":64.9,"income2019":37435,"rent2019":778,"rentBurden2019":47.8,"pctBlack2019":23.5,"pctWhite2019":67.4,"incomeChange":11578,"incomeChangePct":30.9,"rentChange":347,"rentChangePct":44.6,"blackPopChange":2.6},{"geoid":47157000100,"name":"Tract 1.0","tractNum":"1.0","distance":3.8,"riskScore":55,"riskCategory":"High","income2024":65236,"rent2024":1713,"homeValue2024":440400,"rentBurden2024":58.9,"pctBlack2024":17.3,"pctWhite2024":68.4,"income2019":83298,"rent2019":1372,"rentBurden2019":36.4,"pctBlack2019":17.3,"pctWhite2019":67.6,"incomeChange":-18062,"incomeChangePct":-21.7,"rentChange":341,"rentChangePct":24.9,"blackPopChange":0.0},{"geoid":47157002000,"name":"Tract 20.0","tractNum":"20.0","distance":2.55,"riskScore":55,"riskCategory":"High","income2024":32093,"rent2024":1090,"homeValue2024":118100,"rentBurden2024":56.5,"pctBlack2024":83.2,"pctWhite2024":16.3,"income2019":26823,"rent2019":854,"rentBurden2019":69.7,"pctBlack2019":87.1,"pctWhite2019":10.4,"incomeChange":5270,"incomeChangePct":19.6,"rentChange":236,"rentChangePct":27.6,"blackPopChange":-3.9},{"geoid":47157001900,"name":"Tract 19.0","tractNum":"19.0","distance":2.06,"riskScore":55,"riskCategory":"High","income2024":29653,"rent2024":909,"homeValue2024":97200,"rentBurden2024":53.8,"pctBlack2024":99.0,"pctWhite2024":1.0,"income2019":28235,"rent2019":721,"rentBurden2019":58.3,"pctBlack2019":98.8,"pctWhite2019":0.5,"incomeChange":1418,"incomeChangePct":5.0,"rentChange":188,"rentChangePct":26.1,"blackPopChange":0.2},{"geoid":47157001200,"name":"Tract 12.0","tractNum":"12.0","distance":3.02,"riskScore":55,"riskCategory":"High","income2024":49801,"rent2024":1112,"homeValue2024":92400,"rentBurden2024":53.1,"pctBlack2024":10.6,"pctWhite2024":34.8,"income2019":41750,"rent2019":994,"rentBurden2019":47.9,"pctBlack2019":21.4,"pctWhite2019":45.5,"incomeChange":8051,"incomeChangePct":19.3,"rentChange":118,"rentChangePct":11.9,"blackPopChange":-10.8},{"geoid":47157007500,"name":"Tract 75.0","tractNum":"75.0","distance":4.83,"riskScore":55,"riskCategory":"High","income2024":30542,"rent2024":1055,"homeValue2024":74800,"rentBurden2024":67.2,"pctBlack2024":98.9,"pctWhite2024":0.1,"income2019":29116,"rent2019":878,"rentBurden2019":33.6,"pctBlack2019":98.5,"pctWhite2019":1.3,"incomeChange":1426,"incomeChangePct":4.9,"rentChange":177,"rentChangePct":20.2,"blackPopChange":0.4},{"geoid":47157008800,"name":"Tract 88.0","tractNum":"88.0","distance":3.82,"riskScore":55,"riskCategory":"High","income2024":41583,"rent2024":1074,"homeValue2024":92200,"rentBurden2024":44.7,"pctBlack2024":17.2,"pctWhite2024":37.6,"income2019":38166,"rent2019":873,"rentBurden2019":51.0,"pctBlack2019":19.5,"pctWhite2019":55.6,"incomeChange":3417,"incomeChangePct":9.0,"rentChange":201,"rentChangePct":23.0,"blackPopChange":-2.3},{"geoid":47157006000,"name":"Tract 60.0","tractNum":"60.0","distance":3.77,"riskScore":50,"riskCategory":"High","income2024":29120,"rent2024":984,"homeValue2024":55800,"rentBurden2024":54.5,"pctBlack2024":100.0,"pctWhite2024":0.0,"income2019":25288,"rent2019":773,"rentBurden2019":63.7,"pctBlack2019":96.2,"pctWhite2019":3.5,"incomeChange":3832,"incomeChangePct":15.2,"rentChange":211,"rentChangePct":27.3,"blackPopChange":3.8},{"geoid":47157006400,"name":"Tract 64.0","tractNum":"64.0","distance":2.86,"riskScore":50,"riskCategory":"High","income2024":60573,"rent2024":980,"homeValue2024":160800,"rentBurden2024":23.8,"pctBlack2024":79.8,"pctWhite2024":13.1,"income2019":43125,"rent2019":802,"rentBurden2019":50.2,"pctBlack2019":92.3,"pctWhite2019":4.8,"incomeChange":17448,"incomeChangePct":40.5,"rentChange":178,"rentChangePct":22.2,"blackPopChange":-12.5},{"geoid":47157011300,"name":"Tract 113.0","tractNum":"113.0","distance":2.99,"riskScore":50,"riskCategory":"High","income2024":42462,"rent2024":1030,"homeValue2024":78000,"rentBurden2024":38.7,"pctBlack2024":67.3,"pctWhite2024":12.5,"income2019":15550,"rent2019":636,"rentBurden2019":52.8,"pctBlack2019":74.5,"pctWhite2019":19.0,"incomeChange":26912,"incomeChangePct":173.1,"rentChange":394,"rentChangePct":61.9,"blackPopChange":-7.2},{"geoid":47157006600,"name":"Tract 66.0","tractNum":"66.0","distance":2.33,"riskScore":45,"riskCategory":"Moderate","income2024":59620,"rent2024":1253,"homeValue2024":268700,"rentBurden2024":55.0,"pctBlack2024":35.8,"pctWhite2024":53.6,"income2019":35855,"rent2019":815,"rentBurden2019":54.2,"pctBlack2019":34.9,"pctWhite2019":58.1,"incomeChange":23765,"incomeChangePct":66.3,"rentChange":438,"rentChangePct":53.7,"blackPopChange":0.9},{"geoid":47157007100,"name":"Tract 71.0","tractNum":"71.0","distance":2.41,"riskScore":45,"riskCategory":"Moderate","income2024":124583,"rent2024":1007,"homeValue2024":650200,"rentBurden2024":53.3,"pctBlack2024":22.6,"pctWhite2024":70.1,"income2019":89722,"rent2019":1302,"rentBurden2019":51.6,"pctBlack2019":32.7,"pctWhite2019":63.5,"incomeChange":34861,"incomeChangePct":38.9,"rentChange":-295,"rentChangePct":-22.7,"blackPopChange":-10.1},{"geoid":47157001600,"name":"Tract 16.0","tractNum":"16.0","distance":0.15,"riskScore":40,"riskCategory":"Moderate","income2024":121094,"rent2024":1686,"homeValue2024":338100,"rentBurden2024":62.4,"pctBlack2024":12.4,"pctWhite2024":75.9,"income2019":74167,"rent2019":1480,"rentBurden2019":69.0,"pctBlack2019":17.4,"pctWhite2019":73.0,"incomeChange":46927,"incomeChangePct":63.3,"rentChange":206,"rentChangePct":13.9,"blackPopChange":-5.0},{"geoid":47157003400,"name":"Tract 34.0","tractNum":"34.0","distance":1.52,"riskScore":40,"riskCategory":"Moderate","income2024":51703,"rent2024":921,"homeValue2024":302100,"rentBurden2024":40.5,"pctBlack2024":34.3,"pctWhite2024":59.4,"income2019":43964,"rent2019":754,"rentBurden2019":33.8,"pctBlack2019":27.0,"pctWhite2019":59.3,"incomeChange":7739,"incomeChangePct":17.6,"rentChange":167,"rentChangePct":22.1,"blackPopChange":7.3},{"geoid":47157006500,"name":"Tract 65.0","tractNum":"65.0","distance":3.42,"riskScore":40,"riskCategory":"Moderate","income2024":40382,"rent2024":960,"homeValue2024":85500,"rentBurden2024":34.5,"pctBlack2024":93.2,"pctWhite2024":4.4,"income2019":24085,"rent2019":738,"rentBurden2019":59.0,"pctBlack2019":97.5,"pctWhite2019":1.5,"incomeChange":16297,"incomeChangePct":67.7,"rentChange":222,"rentChangePct":30.1,"blackPopChange":-4.3},{"geoid":47157003500,"name":"Tract 35.0","tractNum":"35.0","distance":2.24,"riskScore":40,"riskCategory":"Moderate","income2024":100918,"rent2024":1412,"homeValue2024":445800,"rentBurden2024":35.2,"pctBlack2024":19.1,"pctWhite2024":75.9,"income2019":59688,"rent2019":807,"rentBurden2019":40.5,"pctBlack2019":19.1,"pctWhite2019":75.9,"incomeChange":41230,"incomeChangePct":69.1,"rentChange":605,"rentChangePct":75.0,"blackPopChange":0.0},{"geoid":47157002400,"name":"Tract 24.0","tractNum":"24.0","distance":2.14,"riskScore":40,"riskCategory":"Moderate","income2024":41471,"rent2024":1109,"homeValue2024":91300,"rentBurden2024":47.5,"pctBlack2024":84.2,"pctWhite2024":9.7,"income2019":25865,"rent2019":840,"rentBurden2019":51.7,"pctBlack2019":81.7,"pctWhite2019":7.9,"incomeChange":15606,"incomeChangePct":60.3,"rentChange":269,"rentChangePct":32.0,"blackPopChange":2.5},{"geoid":47157000600,"name":"Tract 6.0","tractNum":"6.0","distance":1.94,"riskScore":40,"riskCategory":"Moderate","income2024":36696,"rent2024":910,"homeValue2024":37500,"rentBurden2024":31.3,"pctBlack2024":96.5,"pctWhite2024":0.0,"income2019":17848,"rent2019":651,"rentBurden2019":62.0,"pctBlack2019":98.1,"pctWhite2019":0.0,"incomeChange":18848,"incomeChangePct":105.6,"rentChange":259,"rentChangePct":39.8,"blackPopChange":-1.6},{"geoid":47157008000,"name":"Tract 80.0","tractNum":"80.0","distance":4.59,"riskScore":40,"riskCategory":"Moderate","income2024":55694,"rent2024":1182,"homeValue2024":99300,"rentBurden2024":44.7,"pctBlack2024":71.5,"pctWhite2024":20.3,"income2019":29910,"rent2019":829,"rentBurden2019":44.3,"pctBlack2019":64.7,"pctWhite2019":30.4,"incomeChange":25784,"incomeChangePct":86.2,"rentChange":353,"rentChangePct":42.6,"blackPopChange":6.8},{"geoid":47157004600,"name":"Tract 46.0","tractNum":"46.0","distance":2.8,"riskScore":40,"riskCategory":"Moderate","income2024":53733,"rent2024":1036,"homeValue2024":243300,"rentBurden2024":44.8,"pctBlack2024":87.0,"pctWhite2024":12.0,"income2019":19945,"rent2019":676,"rentBurden2019":50.9,"pctBlack2019":85.7,"pctWhite2019":11.8,"incomeChange":33788,"incomeChangePct":169.4,"rentChange":360,"rentChangePct":53.3,"blackPopChange":1.3},{"geoid":47157008500,"name":"Tract 85.0","tractNum":"85.0","distance":4.93,"riskScore":35,"riskCategory":"Moderate","income2024":182250,"rent2024":1255,"homeValue2024":642500,"rentBurden2024":55.2,"pctBlack2024":0.8,"pctWhite2024":87.9,"income2019":119167,"rent2019":1203,"rentBurden2019":51.0,"pctBlack2019":6.0,"pctWhite2019":90.0,"incomeChange":63083,"incomeChangePct":52.9,"rentChange":52,"rentChangePct":4.3,"blackPopChange":-5.2},{"geoid":47157006900,"name":"Tract 69.0","tractNum":"69.0","distance":4.03,"riskScore":35,"riskCategory":"Moderate","income2024":40972,"rent2024":1069,"homeValue2024":83200,"rentBurden2024":58.0,"pctBlack2024":98.8,"pctWhite2024":0.6,"income2019":27391,"rent2019":876,"rentBurden2019":70.1,"pctBlack2019":97.5,"pctWhite2019":0.4,"incomeChange":13581,"incomeChangePct":49.6,"rentChange":193,"rentChangePct":22.0,"blackPopChange":1.3},{"geoid":47157010220,"name":"Tract 102.2","tractNum":"102.2","distance":3.39,"riskScore":35,"riskCategory":"Moderate","income2024":39899,"rent2024":1131,"homeValue2024":118600,"rentBurden2024":44.5,"pctBlack2024":86.5,"pctWhite2024":8.7,"income2019":39638,"rent2019":945,"rentBurden2019":56.0,"pctBlack2019":83.5,"pctWhite2019":8.8,"incomeChange":261,"incomeChangePct":0.7,"rentChange":186,"rentChangePct":19.7,"blackPopChange":3.0},{"geoid":47157000300,"name":"Tract 3.0","tractNum":"3.0","distance":2.88,"riskScore":30,"riskCategory":"Moderate","income2024":31146,"rent2024":1164,"homeValue2024":75000,"rentBurden2024":22.5,"pctBlack2024":98.7,"pctWhite2024":0.4,"income2019":19464,"rent2019":811,"rentBurden2019":71.3,"pctBlack2019":98.4,"pctWhite2019":0.4,"incomeChange":11682,"incomeChangePct":60.0,"rentChange":353,"rentChangePct":43.5,"blackPopChange":0.3},{"geoid":47157003000,"name":"Tract 30.0","tractNum":"30.0","distance":2.34,"riskScore":30,"riskCategory":"Moderate","income2024":39107,"rent2024":923,"homeValue2024":262000,"rentBurden2024":63.1,"pctBlack2024":46.8,"pctWhite2024":50.6,"income2019":28714,"rent2019":806,"rentBurden2019":62.8,"pctBlack2019":44.1,"pctWhite2019":53.7,"incomeChange":10393,"incomeChangePct":36.2,"rentChange":117,"rentChangePct":14.5,"blackPopChange":2.7},{"geoid":47157011600,"name":"Tract 116.0","tractNum":"116.0","distance":3.66,"riskScore":30,"riskCategory":"Moderate","income2024":18182,"rent2024":686,"homeValue2024":58700,"rentBurden2024":60.4,"pctBlack2024":96.3,"pctWhite2024":1.8,"income2019":13646,"rent2019":638,"rentBurden2019":75.0,"pctBlack2019":96.5,"pctWhite2019":2.5,"incomeChange":4536,"incomeChangePct":33.2,"rentChange":48,"rentChangePct":7.5,"blackPopChange":-0.2},{"geoid":47157007900,"name":"Tract 79.0","tractNum":"79.0","distance":3.96,"riskScore":30,"riskCategory":"Moderate","income2024":35644,"rent2024":987,"homeValue2024":78900,"rentBurden2024":38.6,"pctBlack2024":94.2,"pctWhite2024":2.1,"income2019":25588,"rent2019":774,"rentBurden2019":57.1,"pctBlack2019":94.7,"pctWhite2019":5.3,"incomeChange":10056,"incomeChangePct":39.3,"rentChange":213,"rentChangePct":27.5,"blackPopChange":-0.5},{"geoid":47157011200,"name":"Tract 112.0","tractNum":"112.0","distance":1.67,"riskScore":30,"riskCategory":"Moderate","income2024":30825,"rent2024":873,"homeValue2024":45100,"rentBurden2024":31.7,"pctBlack2024":98.7,"pctWhite2024":1.0,"income2019":14531,"rent2019":715,"rentBurden2019":54.5,"pctBlack2019":99.3,"pctWhite2019":0.7,"incomeChange":16294,"incomeChangePct":112.1,"rentChange":158,"rentChangePct":22.1,"blackPopChange":-0.6},{"geoid":47157002600,"name":"Tract 26.0","tractNum":"26.0","distance":0.92,"riskScore":25,"riskCategory":"Low","income2024":85366,"rent2024":1182,"homeValue2024":405700,"rentBurden2024":31.6,"pctBlack2024":16.0,"pctWhite2024":63.1,"income2019":89375,"rent2019":1035,"rentBurden2019":31.8,"pctBlack2019":8.7,"pctWhite2019":87.1,"incomeChange":-4009,"incomeChangePct":-4.5,"rentChange":147,"rentChangePct":14.2,"blackPopChange":7.3},{"geoid":47157008120,"name":"Tract 81.2","tractNum":"81.2","distance":4.84,"riskScore":25,"riskCategory":"Low","income2024":29213,"rent2024":744,"homeValue2024":67700,"rentBurden2024":54.6,"pctBlack2024":94.7,"pctWhite2024":2.6,"income2019":26094,"rent2019":757,"rentBurden2019":59.8,"pctBlack2019":95.9,"pctWhite2019":2.5,"incomeChange":3119,"incomeChangePct":12.0,"rentChange":-13,"rentChangePct":-1.7,"blackPopChange":-1.2},{"geoid":47157001300,"name":"Tract 13.0","tractNum":"13.0","distance":2.19,"riskScore":20,"riskCategory":"Low","income2024":45833,"rent2024":965,"homeValue2024":68600,"rentBurden2024":32.5,"pctBlack2024":50.8,"pctWhite2024":8.1,"income2019":23929,"rent2019":763,"rentBurden2019":50.5,"pctBlack2019":50.6,"pctWhite2019":22.8,"incomeChange":21904,"incomeChangePct":91.5,"rentChange":202,"rentChangePct":26.5,"blackPopChange":0.2},{"geoid":47157000800,"name":"Tract 8.0","tractNum":"8.0","distance":1.93,"riskScore":20,"riskCategory":"Low","income2024":43125,"rent2024":722,"homeValue2024":56200,"rentBurden2024":44.6,"pctBlack2024":94.7,"pctWhite2024":0.9,"income2019":16797,"rent2019":716,"rentBurden2019":41.9,"pctBlack2019":97.6,"pctWhite2019":1.9,"incomeChange":26328,"incomeChangePct":156.7,"rentChange":6,"rentChangePct":0.8,"blackPopChange":-2.9},{"geoid":47157004200,"name":"Tract 42.0","tractNum":"42.0","distance":3.95,"riskScore":20,"riskCategory":"Low","income2024":90673,"rent2024":1436,"homeValue2024":316100,"rentBurden2024":37.9,"pctBlack2024":23.0,"pctWhite2024":60.1,"income2019":69668,"rent2019":1198,"rentBurden2019":35.3,"pctBlack2019":24.9,"pctWhite2019":68.8,"incomeChange":21005,"incomeChangePct":30.2,"rentChange":238,"rentChangePct":19.9,"blackPopChange":-1.9},{"geoid":47157020511,"name":"Tract 205.11","tractNum":"205.11","distance":3.94,"riskScore":20,"riskCategory":"Low","income2024":87080,"rent2024":1357,"homeValue2024":152100,"rentBurden2024":9.2,"pctBlack2024":85.2,"pctWhite2024":5.0,"income2019":50929,"rent2019":1066,"rentBurden2019":44.5,"pctBlack2019":80.6,"pctWhite2019":18.3,"incomeChange":36151,"incomeChangePct":71.0,"rentChange":291,"rentChangePct":27.3,"blackPopChange":4.6},{"geoid":47157010121,"name":"Tract 101.21","tractNum":"101.21","distance":4.79,"riskScore":20,"riskCategory":"Low","income2024":25515,"rent2024":1371,"homeValue2024":85400,"rentBurden2024":61.3,"pctBlack2024":96.2,"pctWhite2024":3.3,"income2019":null,"rent2019":null,"rentBurden2019":null,"pctBlack2019":null,"pctWhite2019":null,"incomeChange":null,"incomeChangePct":null,"rentChange":null,"rentChangePct":null,"blackPopChange":null},{"geoid":47157005800,"name":"Tract 58.0","tractNum":"58.0","distance":4.55,"riskScore":20,"riskCategory":"Low","income2024":17344,"rent2024":795,"homeValue2024":null,"rentBurden2024":50.0,"pctBlack2024":99.5,"pctWhite2024":0.0,"income2019":19167,"rent2019":841,"rentBurden2019":63.4,"pctBlack2019":94.8,"pctWhite2019":4.0,"incomeChange":-1823,"incomeChangePct":-9.5,"rentChange":-46,"rentChangePct":-5.5,"blackPopChange":4.7},{"geoid":47157020543,"name":"Tract 205.43","tractNum":"205.43","distance":3.9,"riskScore":15,"riskCategory":"Low","income2024":43013,"rent2024":1177,"homeValue2024":79100,"rentBurden2024":55.2,"pctBlack2024":88.0,"pctWhite2024":4.3,"income2019":null,"rent2019":null,"rentBurden2019":null,"pctBlack2019":null,"pctWhite2019":null,"incomeChange":null,"incomeChangePct":null,"rentChange":null,"rentChangePct":null,"blackPopChange":null},{"geoid":47157006800,"name":"Tract 68.0","tractNum":"68.0","distance":3.47,"riskScore":10,"riskCategory":"Low","income2024":37845,"rent2024":813,"homeValue2024":93000,"rentBurden2024":43.5,"pctBlack2024":98.4,"pctWhite2024":0.9,"income2019":23952,"rent2019":747,"rentBurden2019":56.4,"pctBlack2019":96.2,"pctWhite2019":1.0,"incomeChange":13893,"incomeChangePct":58.0,"rentChange":66,"rentChangePct":8.8,"blackPopChange":2.2},{"geoid":47157004500,"name":"Tract 45.0","tractNum":"45.0","distance":3.33,"riskScore":10,"riskCategory":"Low","income2024":30417,"rent2024":616,"homeValue2024":null,"rentBurden2024":44.6,"pctBlack2024":95.4,"pctWhite2024":4.3,"income2019":18050,"rent2019":633,"rentBurden2019":67.2,"pctBlack2019":92.2,"pctWhite2019":7.2,"incomeChange":12367,"incomeChangePct":68.5,"rentChange":-17,"rentChangePct":-2.7,"blackPopChange":3.2},{"geoid":47157009100,"name":"Tract 91.0","tractNum":"91.0","distance":4.68,"riskScore":10,"riskCategory":"Low","income2024":39344,"rent2024":1016,"homeValue2024":95300,"rentBurden2024":47.5,"pctBlack2024":9.0,"pctWhite2024":37.7,"income2019":26469,"rent2019":966,"rentBurden2019":67.0,"pctBlack2019":2.9,"pctWhite2019":59.8,"incomeChange":12875,"incomeChangePct":48.6,"rentChange":50,"rentChangePct":5.2,"blackPopChange":6.1},{"geoid":47157010122,"name":"Tract 101.22","tractNum":"101.22","distance":4.36,"riskScore":10,"riskCategory":"Low","income2024":25123,"rent2024":967,"homeValue2024":107800,"rentBurden2024":48.5,"pctBlack2024":96.0,"pctWhite2024":2.2,"income2019":null,"rent2019":null,"rentBurden2019":null,"pctBlack2019":null,"pctWhite2019":null,"incomeChange":null,"incomeChangePct":null,"rentChange":null,"rentChangePct":null,"blackPopChange":null},{"geoid":47157011100,"name":"Tract 111.0","tractNum":"111.0","distance":2.28,"riskScore":10,"riskCategory":"Low","income2024":26842,"rent2024":811,"homeValue2024":60700,"rentBurden2024":39.8,"pctBlack2024":95.7,"pctWhite2024":0.0,"income2019":16525,"rent2019":771,"rentBurden2019":69.5,"pctBlack2019":97.7,"pctWhite2019":2.3,"incomeChange":10317,"incomeChangePct":62.4,"rentChange":40,"rentChangePct":5.2,"blackPopChange":-2.0},{"geoid":47157011402,"name":"Tract 114.02","tractNum":"114.02","distance":3.6,"riskScore":10,"riskCategory":"Low","income2024":32859,"rent2024":1251,"homeValue2024":null,"rentBurden2024":49.5,"pctBlack2024":70.3,"pctWhite2024":25.9,"income2019":null,"rent2019":null,"rentBurden2019":null,"pctBlack2019":null,"pctWhite2019":null,"incomeChange":null,"incomeChangePct":null,"rentChange":null,"rentChangePct":null,"blackPopChange":null},{"geoid":47157011401,"name":"Tract 114.01","tractNum":"114.01","distance":3.16,"riskScore":10,"riskCategory":"Low","income2024":39555,"rent2024":1026,"homeValue2024":null,"rentBurden2024":40.7,"pctBlack2024":74.6,"pctWhite2024":14.1,"income2019":null,"rent2019":null,"rentBurden2019":null,"pctBlack2019":null,"pctWhite2019":null,"incomeChange":null,"incomeChangePct":null,"rentChange":null,"rentChangePct":null,"blackPopChange":null},{"geoid":47157020544,"name":"Tract 205.44","tractNum":"205.44","distance":4.99,"riskScore":10,"riskCategory":"Low","income2024":33995,"rent2024":953,"homeValue2024":204300,"rentBurden2024":47.7,"pctBlack2024":79.4,"pctWhite2024":16.0,"income2019":null,"rent2019":null,"rentBurden2019":null,"pctBlack2019":null,"pctWhite2019":null,"incomeChange":null,"incomeChangePct":null,"rentChange":null,"rentChangePct":null,"blackPopChange":null}];
+
+const RISK_COLORS = {
+  Critical: '#dc2626',
+  High: '#f97316', 
+  Moderate: '#eab308',
+  Low: '#22c55e'
+};
+
+const formatCurrency = (val) => val ? `$${val.toLocaleString()}` : 'N/A';
+const formatPercent = (val) => val !== null && val !== undefined ? `${val > 0 ? '+' : ''}${val.toFixed(1)}%` : 'N/A';
+
+export default function HousingDashboard() {
+  const [activeTab, setActiveTab] = useState('overview');
+  const [selectedTract, setSelectedTract] = useState(null);
+  const [riskFilter, setRiskFilter] = useState('all');
+  const [sortBy, setSortBy] = useState('riskScore');
+  const [sortDir, setSortDir] = useState('desc');
+  const [viewMode, setViewMode] = useState('map');
+  const mapRef = useRef(null);
+  const mapInstanceRef = useRef(null);
+
+  const stats = useMemo(() => {
+    const tractsWithData = TRACTS.filter(t => t.rent2019 && t.rent2024);
+    return {
+      avgIncome: Math.round(TRACTS.reduce((a, t) => a + (t.income2024 || 0), 0) / TRACTS.length),
+      avgRent: Math.round(TRACTS.reduce((a, t) => a + (t.rent2024 || 0), 0) / TRACTS.length),
+      avgBurden: (TRACTS.reduce((a, t) => a + (t.rentBurden2024 || 0), 0) / TRACTS.length).toFixed(1),
+      avgRentChange: (tractsWithData.reduce((a, t) => a + (t.rentChangePct || 0), 0) / tractsWithData.length).toFixed(1),
+      avgIncomeChange: (tractsWithData.reduce((a, t) => a + (t.incomeChangePct || 0), 0) / tractsWithData.length).toFixed(1),
+      avgBlackChange: (tractsWithData.reduce((a, t) => a + (t.blackPopChange || 0), 0) / tractsWithData.length).toFixed(1),
+      critical: TRACTS.filter(t => t.riskCategory === 'Critical').length,
+      high: TRACTS.filter(t => t.riskCategory === 'High').length,
+      moderate: TRACTS.filter(t => t.riskCategory === 'Moderate').length,
+      low: TRACTS.filter(t => t.riskCategory === 'Low').length,
+    };
+  }, []);
+
+  const riskData = [
+    { name: 'Critical', value: stats.critical, color: RISK_COLORS.Critical },
+    { name: 'High', value: stats.high, color: RISK_COLORS.High },
+    { name: 'Moderate', value: stats.moderate, color: RISK_COLORS.Moderate },
+    { name: 'Low', value: stats.low, color: RISK_COLORS.Low },
+  ];
+
+  const filteredTracts = useMemo(() => {
+    let result = [...TRACTS];
+    if (riskFilter !== 'all') {
+      result = result.filter(t => t.riskCategory === riskFilter);
+    }
+    result.sort((a, b) => {
+      const aVal = a[sortBy] ?? -Infinity;
+      const bVal = b[sortBy] ?? -Infinity;
+      return sortDir === 'desc' ? bVal - aVal : aVal - bVal;
+    });
+    return result;
+  }, [riskFilter, sortBy, sortDir]);
+
+  const rentComparisonData = useMemo(() => {
+    return TRACTS
+      .filter(t => t.rent2019 && t.rent2024)
+      .sort((a, b) => b.rentChangePct - a.rentChangePct)
+      .slice(0, 15)
+      .map(t => ({
+        name: t.tractNum,
+        rent2019: t.rent2019,
+        rent2024: t.rent2024,
+        change: t.rentChangePct
+      }));
+  }, []);
+
+  const demographicShiftData = useMemo(() => {
+    return TRACTS
+      .filter(t => t.blackPopChange !== null)
+      .sort((a, b) => a.blackPopChange - b.blackPopChange)
+      .slice(0, 12)
+      .map(t => ({
+        name: t.tractNum,
+        change: t.blackPopChange,
+        fill: t.blackPopChange < -10 ? RISK_COLORS.Critical : t.blackPopChange < -5 ? RISK_COLORS.High : t.blackPopChange < 0 ? RISK_COLORS.Moderate : RISK_COLORS.Low
+      }));
+  }, []);
+
+  const incomeVsRentData = useMemo(() => {
+    return TRACTS
+      .filter(t => t.rentChangePct && t.incomeChangePct)
+      .sort((a, b) => (b.rentChangePct - b.incomeChangePct) - (a.rentChangePct - a.incomeChangePct))
+      .slice(0, 20)
+      .map(t => ({
+        name: t.tractNum,
+        rentGrowth: t.rentChangePct,
+        incomeGrowth: t.incomeChangePct,
+        gap: t.rentChangePct - t.incomeChangePct
+      }));
+  }, []);
+
+  const toggleSort = (field) => {
+    if (sortBy === field) {
+      setSortDir(sortDir === 'desc' ? 'asc' : 'desc');
+    } else {
+      setSortBy(field);
+      setSortDir('desc');
+    }
+  };
+
+  // Create a lookup for tract data by GEOID
+  const tractLookup = useMemo(() => {
+    const lookup = {};
+    TRACTS.forEach(t => { lookup[t.geoid] = t; });
+    return lookup;
+  }, []);
+
+  // Rhodes College coordinates
+  const RHODES_LAT = 35.1534;
+  const RHODES_LNG = -89.9890;
+
+  return (
+    <div style={{ 
+      minHeight: '100vh', 
+      background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%)',
+      fontFamily: "'DM Sans', system-ui, sans-serif",
+      color: '#e2e8f0',
+      padding: '24px'
+    }}>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
+        
+        .glass-card {
+          background: rgba(30, 41, 59, 0.7);
+          backdrop-filter: blur(12px);
+          border: 1px solid rgba(148, 163, 184, 0.1);
+          border-radius: 16px;
+        }
+        
+        .stat-card {
+          background: linear-gradient(135deg, rgba(30, 41, 59, 0.8) 0%, rgba(15, 23, 42, 0.9) 100%);
+          border: 1px solid rgba(148, 163, 184, 0.15);
+          border-radius: 12px;
+          padding: 20px;
+          position: relative;
+          overflow: hidden;
+        }
+        
+        .stat-card::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
+          height: 3px;
+          background: linear-gradient(90deg, var(--accent-color), transparent);
+        }
+        
+        .tab-btn {
+          padding: 12px 24px;
+          border-radius: 8px;
+          font-weight: 500;
+          transition: all 0.2s;
+          border: 1px solid transparent;
+        }
+        
+        .tab-btn:hover {
+          background: rgba(148, 163, 184, 0.1);
+        }
+        
+        .tab-btn.active {
+          background: rgba(59, 130, 246, 0.2);
+          border-color: rgba(59, 130, 246, 0.5);
+          color: #60a5fa;
+        }
+        
+        .risk-badge {
+          padding: 4px 12px;
+          border-radius: 20px;
+          font-size: 12px;
+          font-weight: 600;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+        }
+        
+        .table-row {
+          transition: all 0.2s;
+          cursor: pointer;
+        }
+        
+        .table-row:hover {
+          background: rgba(59, 130, 246, 0.1);
+        }
+        
+        .modal-overlay {
+          position: fixed;
+          inset: 0;
+          background: rgba(0, 0, 0, 0.7);
+          backdrop-filter: blur(4px);
+          z-index: 50;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 24px;
+        }
+        
+        .modal-content {
+          background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+          border: 1px solid rgba(148, 163, 184, 0.2);
+          border-radius: 20px;
+          max-width: 600px;
+          width: 100%;
+          max-height: 90vh;
+          overflow-y: auto;
+        }
+        
+        .progress-bar {
+          height: 8px;
+          border-radius: 4px;
+          background: rgba(148, 163, 184, 0.2);
+          overflow: hidden;
+        }
+        
+        .progress-fill {
+          height: 100%;
+          border-radius: 4px;
+          transition: width 0.5s ease;
+        }
+      `}</style>
+
+      {/* Header */}
+      <header style={{ marginBottom: 32, textAlign: 'center' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, marginBottom: 8 }}>
+          <div style={{ 
+            width: 48, 
+            height: 48, 
+            borderRadius: 12, 
+            background: 'linear-gradient(135deg, #dc2626, #f97316)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center'
+          }}>
+            <Home size={24} color="white" />
+          </div>
+          <h1 style={{ 
+            fontFamily: "'Playfair Display', serif",
+            fontSize: 36,
+            fontWeight: 700,
+            background: 'linear-gradient(135deg, #f8fafc, #94a3b8)',
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
+            margin: 0
+          }}>
+            Housing Accessibility in North Memphis
+          </h1>
+        </div>
+        <p style={{ color: '#94a3b8', fontSize: 16, margin: 0 }}>
+          Analyzing displacement risk within 5 miles of Rhodes College (2019-2024)
+        </p>
+        <p style={{ color: '#64748b', fontSize: 14, marginTop: 4 }}>
+          84 Census Tracts | ACS 5-Year Estimates
+        </p>
+      </header>
+
+      {/* Navigation Tabs */}
+      <nav style={{ 
+        display: 'flex', 
+        gap: 8, 
+        marginBottom: 24, 
+        justifyContent: 'center',
+        flexWrap: 'wrap'
+      }}>
+        {[
+          { id: 'overview', label: 'Overview' },
+          { id: 'comparison', label: 'Before & After' },
+          { id: 'demographics', label: 'Demographics' },
+          { id: 'explore', label: 'Explore Tracts' }
+        ].map(tab => (
+          <button
+            key={tab.id}
+            onClick={() => setActiveTab(tab.id)}
+            className={`tab-btn ${activeTab === tab.id ? 'active' : ''}`}
+            style={{ background: 'transparent', border: 'none', color: 'inherit', cursor: 'pointer' }}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </nav>
+
+      {/* Overview Tab */}
+      {activeTab === 'overview' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+          {/* Key Stats Grid */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16 }}>
+            <div className="stat-card" style={{ '--accent-color': '#3b82f6' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                <DollarSign size={18} color="#3b82f6" />
+                <span style={{ color: '#94a3b8', fontSize: 13 }}>Avg. Income (2024)</span>
+              </div>
+              <div style={{ fontSize: 28, fontWeight: 700 }}>{formatCurrency(stats.avgIncome)}</div>
+              <div style={{ fontSize: 13, color: stats.avgIncomeChange > 0 ? '#22c55e' : '#ef4444', display: 'flex', alignItems: 'center', gap: 4 }}>
+                {stats.avgIncomeChange > 0 ? <ArrowUpRight size={14} /> : <ArrowDownRight size={14} />}
+                {stats.avgIncomeChange}% since 2019
+              </div>
+            </div>
+            
+            <div className="stat-card" style={{ '--accent-color': '#f97316' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                <Home size={18} color="#f97316" />
+                <span style={{ color: '#94a3b8', fontSize: 13 }}>Avg. Rent (2024)</span>
+              </div>
+              <div style={{ fontSize: 28, fontWeight: 700 }}>{formatCurrency(stats.avgRent)}</div>
+              <div style={{ fontSize: 13, color: '#ef4444', display: 'flex', alignItems: 'center', gap: 4 }}>
+                <ArrowUpRight size={14} />
+                {stats.avgRentChange}% since 2019
+              </div>
+            </div>
+            
+            <div className="stat-card" style={{ '--accent-color': '#eab308' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                <AlertTriangle size={18} color="#eab308" />
+                <span style={{ color: '#94a3b8', fontSize: 13 }}>Rent Burdened</span>
+              </div>
+              <div style={{ fontSize: 28, fontWeight: 700 }}>{stats.avgBurden}%</div>
+              <div style={{ fontSize: 13, color: '#94a3b8' }}>Paying 30%+ of income</div>
+            </div>
+            
+            <div className="stat-card" style={{ '--accent-color': '#dc2626' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                <Users size={18} color="#dc2626" />
+                <span style={{ color: '#94a3b8', fontSize: 13 }}>Black Pop. Change</span>
+              </div>
+              <div style={{ fontSize: 28, fontWeight: 700 }}>{stats.avgBlackChange}%</div>
+              <div style={{ fontSize: 13, color: '#ef4444' }}>Average decline since 2019</div>
+            </div>
+          </div>
+
+          {/* Risk Distribution + Critical Alert */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(300px, 1fr) 2fr', gap: 24 }}>
+            <div className="glass-card" style={{ padding: 24 }}>
+              <h3 style={{ margin: '0 0 20px 0', fontSize: 18, fontWeight: 600 }}>Displacement Risk</h3>
+              <div style={{ height: 200 }}>
+                <ResponsiveContainer>
+                  <PieChart>
+                    <Pie
+                      data={riskData}
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={45}
+                      outerRadius={75}
+                      dataKey="value"
+                      label={false}
+                    >
+                      {riskData.map((entry, i) => (
+                        <Cell key={i} fill={entry.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip 
+                      formatter={(value, name) => [value, name]}
+                      contentStyle={{ background: '#1e293b', border: '1px solid #334155', borderRadius: 8 }}
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 12, marginTop: 16 }}>
+                {riskData.map(r => (
+                  <div key={r.name} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 12px', background: 'rgba(15, 23, 42, 0.5)', borderRadius: 8 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <div style={{ width: 12, height: 12, borderRadius: 3, background: r.color }} />
+                      <span style={{ fontSize: 13, color: '#e2e8f0' }}>{r.name}</span>
+                    </div>
+                    <span style={{ fontSize: 15, fontWeight: 600, color: r.color }}>{r.value}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="glass-card" style={{ padding: 24 }}>
+              <h3 style={{ margin: '0 0 20px 0', fontSize: 18, fontWeight: 600 }}>
+                <span style={{ color: RISK_COLORS.Critical }}>58%</span> of Tracts Face High or Critical Risk
+              </h3>
+              <p style={{ color: '#94a3b8', fontSize: 14, lineHeight: 1.6, marginBottom: 16 }}>
+                Our analysis reveals significant housing stress in North Memphis. Key displacement indicators include 
+                rapidly rising rents outpacing income growth, declining Black populations in historically Black neighborhoods, 
+                and persistently high rent burden rates exceeding 50% in many tracts.
+              </p>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 16 }}>
+                <div style={{ padding: 16, background: 'rgba(220, 38, 38, 0.1)', borderRadius: 12, borderLeft: '4px solid #dc2626' }}>
+                  <div style={{ fontSize: 32, fontWeight: 700, color: '#dc2626' }}>{stats.critical}</div>
+                  <div style={{ fontSize: 13, color: '#94a3b8' }}>Critical Risk Tracts</div>
+                </div>
+                <div style={{ padding: 16, background: 'rgba(249, 115, 22, 0.1)', borderRadius: 12, borderLeft: '4px solid #f97316' }}>
+                  <div style={{ fontSize: 32, fontWeight: 700, color: '#f97316' }}>{stats.high}</div>
+                  <div style={{ fontSize: 13, color: '#94a3b8' }}>High Risk Tracts</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Highest Risk Tracts Preview */}
+          <div className="glass-card" style={{ padding: 24 }}>
+            <h3 style={{ margin: '0 0 20px 0', fontSize: 18, fontWeight: 600 }}>Highest Displacement Risk</h3>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16 }}>
+              {TRACTS.slice(0, 6).map(tract => (
+                <div 
+                  key={tract.geoid}
+                  onClick={() => setSelectedTract(tract)}
+                  style={{ 
+                    padding: 16, 
+                    background: 'rgba(15, 23, 42, 0.5)', 
+                    borderRadius: 12,
+                    border: '1px solid rgba(148, 163, 184, 0.1)',
+                    cursor: 'pointer',
+                    transition: 'all 0.2s'
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
+                    <div>
+                      <div style={{ fontWeight: 600, fontSize: 16 }}>Tract {tract.tractNum}</div>
+                      <div style={{ fontSize: 12, color: '#64748b' }}>{tract.distance} mi from Rhodes</div>
+                    </div>
+                    <span 
+                      className="risk-badge"
+                      style={{ background: RISK_COLORS[tract.riskCategory] + '20', color: RISK_COLORS[tract.riskCategory] }}
+                    >
+                      {tract.riskScore}
+                    </span>
+                  </div>
+                  <div className="progress-bar">
+                    <div 
+                      className="progress-fill"
+                      style={{ 
+                        width: `${tract.riskScore}%`,
+                        background: `linear-gradient(90deg, ${RISK_COLORS[tract.riskCategory]}, ${RISK_COLORS[tract.riskCategory]}80)`
+                      }}
+                    />
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginTop: 12, fontSize: 12 }}>
+                    <div>
+                      <div style={{ color: '#64748b' }}>Rent Δ</div>
+                      <div style={{ color: tract.rentChangePct > 30 ? '#ef4444' : '#94a3b8' }}>
+                        {tract.rentChangePct ? `+${tract.rentChangePct}%` : 'N/A'}
+                      </div>
+                    </div>
+                    <div>
+                      <div style={{ color: '#64748b' }}>Pop. Δ</div>
+                      <div style={{ color: tract.blackPopChange < -10 ? '#ef4444' : '#94a3b8' }}>
+                        {tract.blackPopChange !== null ? `${tract.blackPopChange > 0 ? '+' : ''}${tract.blackPopChange}%` : 'N/A'}
+                      </div>
+                    </div>
+                    <div>
+                      <div style={{ color: '#64748b' }}>Burdened</div>
+                      <div style={{ color: tract.rentBurden2024 > 50 ? '#eab308' : '#94a3b8' }}>
+                        {tract.rentBurden2024}%
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Before & After Tab */}
+      {activeTab === 'comparison' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+          <div className="glass-card" style={{ padding: 24 }}>
+            <h3 style={{ margin: '0 0 8px 0', fontSize: 18, fontWeight: 600 }}>Rent Increases by Tract (2019 vs 2024)</h3>
+            <p style={{ color: '#64748b', fontSize: 13, margin: '0 0 20px 0' }}>Top 15 tracts by percent increase</p>
+            <div style={{ height: 400 }}>
+              <ResponsiveContainer>
+                <BarChart data={rentComparisonData} layout="vertical" margin={{ left: 50, right: 30 }}>
+                  <XAxis type="number" tickFormatter={v => `$${v}`} stroke="#64748b" />
+                  <YAxis type="category" dataKey="name" stroke="#64748b" tick={{ fontSize: 12 }} />
+                  <Tooltip 
+                    formatter={(v, name) => [formatCurrency(v), name === 'rent2019' ? '2019 Rent' : '2024 Rent']}
+                    contentStyle={{ background: '#1e293b', border: '1px solid #334155', borderRadius: 8 }}
+                  />
+                  <Legend />
+                  <Bar dataKey="rent2019" name="2019 Rent" fill="#64748b" radius={[0, 4, 4, 0]} />
+                  <Bar dataKey="rent2024" name="2024 Rent" fill="#f97316" radius={[0, 4, 4, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+          <div className="glass-card" style={{ padding: 24 }}>
+            <h3 style={{ margin: '0 0 8px 0', fontSize: 18, fontWeight: 600 }}>Income vs Rent Growth Gap</h3>
+            <p style={{ color: '#64748b', fontSize: 13, margin: '0 0 20px 0' }}>
+              When rent grows faster than income, residents face increasing cost burden
+            </p>
+            <div style={{ height: 350 }}>
+              <ResponsiveContainer>
+                <AreaChart data={incomeVsRentData} margin={{ left: 30, right: 30, top: 20 }}>
+                  <XAxis dataKey="name" stroke="#64748b" tick={{ fontSize: 11 }} />
+                  <YAxis tickFormatter={v => `${v}%`} stroke="#64748b" />
+                  <Tooltip 
+                    formatter={(v) => [`${v.toFixed(1)}%`]}
+                    contentStyle={{ background: '#1e293b', border: '1px solid #334155', borderRadius: 8 }}
+                  />
+                  <Legend />
+                  <Area type="monotone" dataKey="rentGrowth" name="Rent Growth" stroke="#f97316" fill="#f9731630" />
+                  <Area type="monotone" dataKey="incomeGrowth" name="Income Growth" stroke="#22c55e" fill="#22c55e30" />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Demographics Tab */}
+      {activeTab === 'demographics' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+          <div className="glass-card" style={{ padding: 24 }}>
+            <h3 style={{ margin: '0 0 8px 0', fontSize: 18, fontWeight: 600 }}>Black Population Change by Tract</h3>
+            <p style={{ color: '#64748b', fontSize: 13, margin: '0 0 20px 0' }}>
+              Percentage point change 2019-2024 (negative = declining population)
+            </p>
+            <div style={{ height: 400 }}>
+              <ResponsiveContainer>
+                <BarChart data={demographicShiftData} layout="vertical" margin={{ left: 50, right: 30 }}>
+                  <XAxis 
+                    type="number" 
+                    tickFormatter={v => `${v > 0 ? '+' : ''}${v}%`} 
+                    stroke="#64748b"
+                    domain={['dataMin - 5', 'dataMax + 5']}
+                  />
+                  <YAxis type="category" dataKey="name" stroke="#64748b" tick={{ fontSize: 12 }} />
+                  <Tooltip 
+                    formatter={(v) => [`${v > 0 ? '+' : ''}${v.toFixed(1)}%`, 'Change']}
+                    contentStyle={{ background: '#1e293b', border: '1px solid #334155', borderRadius: 8 }}
+                  />
+                  <Bar dataKey="change" radius={[0, 4, 4, 0]}>
+                    {demographicShiftData.map((entry, i) => (
+                      <Cell key={i} fill={entry.fill} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+          <div className="glass-card" style={{ padding: 24 }}>
+            <h3 style={{ margin: '0 0 16px 0', fontSize: 18, fontWeight: 600 }}>Understanding Demographic Shifts</h3>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: 20 }}>
+              <div style={{ padding: 20, background: 'rgba(220, 38, 38, 0.1)', borderRadius: 12 }}>
+                <div style={{ fontSize: 14, fontWeight: 600, color: '#dc2626', marginBottom: 8 }}>Significant Decline (&gt;10%)</div>
+                <div style={{ fontSize: 32, fontWeight: 700, marginBottom: 4 }}>
+                  {TRACTS.filter(t => t.blackPopChange !== null && t.blackPopChange < -10).length}
+                </div>
+                <div style={{ fontSize: 13, color: '#94a3b8' }}>
+                  tracts with substantial Black population decline, indicating potential displacement
+                </div>
+              </div>
+              <div style={{ padding: 20, background: 'rgba(234, 179, 8, 0.1)', borderRadius: 12 }}>
+                <div style={{ fontSize: 14, fontWeight: 600, color: '#eab308', marginBottom: 8 }}>Moderate Decline (5-10%)</div>
+                <div style={{ fontSize: 32, fontWeight: 700, marginBottom: 4 }}>
+                  {TRACTS.filter(t => t.blackPopChange !== null && t.blackPopChange >= -10 && t.blackPopChange < -5).length}
+                </div>
+                <div style={{ fontSize: 13, color: '#94a3b8' }}>
+                  tracts showing early warning signs of demographic transition
+                </div>
+              </div>
+              <div style={{ padding: 20, background: 'rgba(34, 197, 94, 0.1)', borderRadius: 12 }}>
+                <div style={{ fontSize: 14, fontWeight: 600, color: '#22c55e', marginBottom: 8 }}>Stable or Growing</div>
+                <div style={{ fontSize: 32, fontWeight: 700, marginBottom: 4 }}>
+                  {TRACTS.filter(t => t.blackPopChange !== null && t.blackPopChange >= 0).length}
+                </div>
+                <div style={{ fontSize: 13, color: '#94a3b8' }}>
+                  tracts maintaining or increasing Black population share
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Explore Tab */}
+      {activeTab === 'explore' && (
+        <div className="glass-card" style={{ padding: 24 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20, flexWrap: 'wrap', gap: 12 }}>
+            <h3 style={{ margin: 0, fontSize: 18, fontWeight: 600 }}>Explore Census Tracts</h3>
+            <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+              <div style={{ display: 'flex', background: 'rgba(15, 23, 42, 0.8)', borderRadius: 8, padding: 4 }}>
+                <button
+                  onClick={() => setViewMode('map')}
+                  style={{
+                    display: 'flex', alignItems: 'center', gap: 6,
+                    padding: '8px 16px', borderRadius: 6, border: 'none',
+                    background: viewMode === 'map' ? 'rgba(99, 102, 241, 0.3)' : 'transparent',
+                    color: viewMode === 'map' ? '#818cf8' : '#94a3b8',
+                    cursor: 'pointer', fontSize: 13, fontWeight: 500
+                  }}
+                >
+                  <Map size={16} /> Map
+                </button>
+                <button
+                  onClick={() => setViewMode('table')}
+                  style={{
+                    display: 'flex', alignItems: 'center', gap: 6,
+                    padding: '8px 16px', borderRadius: 6, border: 'none',
+                    background: viewMode === 'table' ? 'rgba(99, 102, 241, 0.3)' : 'transparent',
+                    color: viewMode === 'table' ? '#818cf8' : '#94a3b8',
+                    cursor: 'pointer', fontSize: 13, fontWeight: 500
+                  }}
+                >
+                  <List size={16} /> Table
+                </button>
+              </div>
+              <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                <Filter size={16} color="#64748b" />
+                <select
+                  value={riskFilter}
+                  onChange={e => setRiskFilter(e.target.value)}
+                  style={{
+                    background: 'rgba(15, 23, 42, 0.8)',
+                    border: '1px solid rgba(148, 163, 184, 0.2)',
+                    borderRadius: 8,
+                    padding: '8px 12px',
+                    color: '#e2e8f0',
+                    fontSize: 13
+                  }}
+                >
+                  <option value="all">All Risk Levels</option>
+                  <option value="Critical">Critical Only</option>
+                  <option value="High">High Only</option>
+                  <option value="Moderate">Moderate Only</option>
+                  <option value="Low">Low Only</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          {/* Map View */}
+          {viewMode === 'map' && (
+            <div>
+              <div style={{ 
+                background: 'rgba(15, 23, 42, 0.5)', 
+                borderRadius: 12, 
+                padding: 16, 
+                marginBottom: 16,
+                display: 'flex',
+                gap: 24,
+                flexWrap: 'wrap',
+                alignItems: 'center'
+              }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <div style={{ width: 16, height: 16, borderRadius: 4, background: RISK_COLORS.Critical }} />
+                  <span style={{ fontSize: 13, color: '#94a3b8' }}>Critical ({stats.critical})</span>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <div style={{ width: 16, height: 16, borderRadius: 4, background: RISK_COLORS.High }} />
+                  <span style={{ fontSize: 13, color: '#94a3b8' }}>High ({stats.high})</span>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <div style={{ width: 16, height: 16, borderRadius: 4, background: RISK_COLORS.Moderate }} />
+                  <span style={{ fontSize: 13, color: '#94a3b8' }}>Moderate ({stats.moderate})</span>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <div style={{ width: 16, height: 16, borderRadius: 4, background: RISK_COLORS.Low }} />
+                  <span style={{ fontSize: 13, color: '#94a3b8' }}>Low ({stats.low})</span>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginLeft: 'auto' }}>
+                  <div style={{ width: 12, height: 12, borderRadius: '50%', background: '#6366f1', border: '2px solid white' }} />
+                  <span style={{ fontSize: 13, color: '#94a3b8' }}>Rhodes College</span>
+                </div>
+              </div>
+              
+              {/* SVG Map Visualization */}
+              <div style={{ 
+                width: '100%', 
+                height: 500, 
+                borderRadius: 12, 
+                overflow: 'hidden',
+                border: '1px solid rgba(148, 163, 184, 0.2)',
+                background: 'rgba(15, 23, 42, 0.8)',
+                position: 'relative'
+              }}>
+                <svg viewBox="0 0 800 500" style={{ width: '100%', height: '100%' }}>
+                  {/* Background grid */}
+                  <defs>
+                    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(148, 163, 184, 0.1)" strokeWidth="1"/>
+                    </pattern>
+                  </defs>
+                  <rect width="100%" height="100%" fill="url(#grid)" />
+                  
+                  {/* 5-mile radius circle */}
+                  <circle cx="400" cy="250" r="200" fill="none" stroke="rgba(99, 102, 241, 0.3)" strokeWidth="2" strokeDasharray="8 4" />
+                  <text x="400" y="60" textAnchor="middle" fill="#64748b" fontSize="11">5-mile radius</text>
+                  
+                  {/* Plot tracts as circles based on distance and angle */}
+                  {filteredTracts.map((tract, i) => {
+                    // Convert distance to radius (max 5 miles = 200px)
+                    const r = (tract.distance / 5) * 180;
+                    // Distribute tracts in a spiral pattern
+                    const angle = (i * 137.5 * Math.PI) / 180; // Golden angle
+                    const x = 400 + r * Math.cos(angle);
+                    const y = 250 + r * Math.sin(angle);
+                    const size = 8 + (tract.riskScore / 20);
+                    
+                    return (
+                      <g key={tract.geoid} style={{ cursor: 'pointer' }} onClick={() => setSelectedTract(tract)}>
+                        <circle 
+                          cx={x} 
+                          cy={y} 
+                          r={size}
+                          fill={RISK_COLORS[tract.riskCategory]}
+                          fillOpacity="0.7"
+                          stroke={RISK_COLORS[tract.riskCategory]}
+                          strokeWidth="2"
+                        />
+                        <title>Tract {tract.tractNum} - Risk: {tract.riskScore} - {tract.distance}mi</title>
+                      </g>
+                    );
+                  })}
+                  
+                  {/* Rhodes College marker */}
+                  <circle cx="400" cy="250" r="8" fill="#6366f1" stroke="white" strokeWidth="3" />
+                  <text x="400" y="275" textAnchor="middle" fill="#e2e8f0" fontSize="12" fontWeight="600">Rhodes College</text>
+                  
+                  {/* Distance rings */}
+                  <circle cx="400" cy="250" r="72" fill="none" stroke="rgba(148, 163, 184, 0.15)" strokeWidth="1" />
+                  <text x="472" y="254" fill="#64748b" fontSize="10">2mi</text>
+                  <circle cx="400" cy="250" r="144" fill="none" stroke="rgba(148, 163, 184, 0.15)" strokeWidth="1" />
+                  <text x="544" y="254" fill="#64748b" fontSize="10">4mi</text>
+                </svg>
+              </div>
+              
+              <p style={{ fontSize: 13, color: '#64748b', marginTop: 12, textAlign: 'center' }}>
+                Each circle represents a census tract. Size indicates risk score. Click any tract for details.
+              </p>
+              
+              {/* Quick tract cards below map */}
+              <div style={{ 
+                display: 'grid', 
+                gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', 
+                gap: 12,
+                marginTop: 20 
+              }}>
+                {filteredTracts.slice(0, 12).map(tract => (
+                  <div 
+                    key={tract.geoid}
+                    onClick={() => setSelectedTract(tract)}
+                    style={{ 
+                      padding: 12, 
+                      background: 'rgba(15, 23, 42, 0.5)', 
+                      borderRadius: 8,
+                      borderLeft: `3px solid ${RISK_COLORS[tract.riskCategory]}`,
+                      cursor: 'pointer',
+                      transition: 'all 0.2s'
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <span style={{ fontWeight: 600 }}>Tract {tract.tractNum}</span>
+                      <span style={{ 
+                        fontSize: 12, 
+                        padding: '2px 8px', 
+                        borderRadius: 4,
+                        background: RISK_COLORS[tract.riskCategory] + '20',
+                        color: RISK_COLORS[tract.riskCategory]
+                      }}>
+                        {tract.riskScore}
+                      </span>
+                    </div>
+                    <div style={{ fontSize: 12, color: '#64748b', marginTop: 4 }}>
+                      {tract.distance} mi • Rent: {formatCurrency(tract.rent2024)}
+                    </div>
+                  </div>
+                ))}
+              </div>
+              {filteredTracts.length > 12 && (
+                <p style={{ fontSize: 13, color: '#64748b', textAlign: 'center', marginTop: 12 }}>
+                  Showing 12 of {filteredTracts.length} tracts. Switch to Table view to see all.
+                </p>
+              )}
+            </div>
+          )}
+
+          {/* Table View */}
+          {viewMode === 'table' && (
+            <div style={{ overflowX: 'auto' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+                <thead>
+                  <tr style={{ borderBottom: '1px solid rgba(148, 163, 184, 0.2)' }}>
+                    {[
+                      { key: 'tractNum', label: 'Tract' },
+                      { key: 'riskScore', label: 'Risk Score' },
+                      { key: 'distance', label: 'Distance' },
+                      { key: 'rent2024', label: 'Rent 2024' },
+                      { key: 'rentChangePct', label: 'Rent Δ' },
+                      { key: 'income2024', label: 'Income 2024' },
+                      { key: 'rentBurden2024', label: 'Burden %' },
+                      { key: 'blackPopChange', label: 'Pop Δ' }
+                    ].map(col => (
+                      <th
+                        key={col.key}
+                        onClick={() => toggleSort(col.key)}
+                        style={{
+                          padding: '12px 8px',
+                          textAlign: 'left',
+                          color: '#94a3b8',
+                          fontWeight: 500,
+                          cursor: 'pointer',
+                          whiteSpace: 'nowrap'
+                        }}
+                      >
+                        <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                          {col.label}
+                          {sortBy === col.key && (
+                            sortDir === 'desc' ? <ChevronDown size={14} /> : <ChevronUp size={14} />
+                          )}
+                        </span>
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredTracts.map(tract => (
+                    <tr 
+                      key={tract.geoid} 
+                      className="table-row"
+                      onClick={() => setSelectedTract(tract)}
+                      style={{ borderBottom: '1px solid rgba(148, 163, 184, 0.1)' }}
+                    >
+                      <td style={{ padding: '12px 8px', fontWeight: 500 }}>{tract.tractNum}</td>
+                      <td style={{ padding: '12px 8px' }}>
+                        <span 
+                          className="risk-badge"
+                          style={{ background: RISK_COLORS[tract.riskCategory] + '20', color: RISK_COLORS[tract.riskCategory] }}
+                        >
+                          {tract.riskScore}
+                        </span>
+                      </td>
+                      <td style={{ padding: '12px 8px', color: '#94a3b8' }}>{tract.distance} mi</td>
+                      <td style={{ padding: '12px 8px' }}>{formatCurrency(tract.rent2024)}</td>
+                      <td style={{ padding: '12px 8px', color: tract.rentChangePct > 30 ? '#ef4444' : tract.rentChangePct > 0 ? '#f97316' : '#22c55e' }}>
+                        {tract.rentChangePct !== null ? `${tract.rentChangePct > 0 ? '+' : ''}${tract.rentChangePct}%` : 'N/A'}
+                      </td>
+                      <td style={{ padding: '12px 8px' }}>{formatCurrency(tract.income2024)}</td>
+                      <td style={{ padding: '12px 8px', color: tract.rentBurden2024 > 50 ? '#eab308' : '#94a3b8' }}>
+                        {tract.rentBurden2024}%
+                      </td>
+                      <td style={{ padding: '12px 8px', color: tract.blackPopChange < -10 ? '#ef4444' : tract.blackPopChange < 0 ? '#f97316' : '#22c55e' }}>
+                        {tract.blackPopChange !== null ? `${tract.blackPopChange > 0 ? '+' : ''}${tract.blackPopChange}%` : 'N/A'}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Tract Detail Modal */}
+      {selectedTract && (
+        <div className="modal-overlay" onClick={() => setSelectedTract(null)}>
+          <div className="modal-content" onClick={e => e.stopPropagation()}>
+            <div style={{ padding: 24 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 24 }}>
+                <div>
+                  <h2 style={{ margin: 0, fontSize: 24, fontWeight: 700 }}>Tract {selectedTract.tractNum}</h2>
+                  <p style={{ margin: '4px 0 0 0', color: '#64748b', fontSize: 14 }}>
+                    {selectedTract.distance} miles from Rhodes College
+                  </p>
+                </div>
+                <button
+                  onClick={() => setSelectedTract(null)}
+                  style={{ background: 'transparent', border: 'none', cursor: 'pointer', padding: 8 }}
+                >
+                  <X size={24} color="#94a3b8" />
+                </button>
+              </div>
+
+              <div style={{ 
+                display: 'flex', 
+                alignItems: 'center', 
+                gap: 16, 
+                padding: 16, 
+                background: RISK_COLORS[selectedTract.riskCategory] + '15',
+                borderRadius: 12,
+                marginBottom: 24
+              }}>
+                <div style={{ 
+                  width: 64, 
+                  height: 64, 
+                  borderRadius: 12, 
+                  background: RISK_COLORS[selectedTract.riskCategory],
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: 24,
+                  fontWeight: 700,
+                  color: 'white'
+                }}>
+                  {selectedTract.riskScore}
+                </div>
+                <div>
+                  <div style={{ fontSize: 18, fontWeight: 600, color: RISK_COLORS[selectedTract.riskCategory] }}>
+                    {selectedTract.riskCategory} Risk
+                  </div>
+                  <div style={{ fontSize: 13, color: '#94a3b8' }}>Displacement Risk Score</div>
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 24 }}>
+                <div>
+                  <h4 style={{ margin: '0 0 12px 0', color: '#94a3b8', fontSize: 13, textTransform: 'uppercase', letterSpacing: 1 }}>
+                    2024 Snapshot
+                  </h4>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <span style={{ color: '#64748b' }}>Median Income</span>
+                      <span style={{ fontWeight: 600 }}>{formatCurrency(selectedTract.income2024)}</span>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <span style={{ color: '#64748b' }}>Median Rent</span>
+                      <span style={{ fontWeight: 600 }}>{formatCurrency(selectedTract.rent2024)}</span>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <span style={{ color: '#64748b' }}>Rent Burdened</span>
+                      <span style={{ fontWeight: 600, color: selectedTract.rentBurden2024 > 50 ? '#eab308' : 'inherit' }}>
+                        {selectedTract.rentBurden2024}%
+                      </span>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <span style={{ color: '#64748b' }}>Home Value</span>
+                      <span style={{ fontWeight: 600 }}>{formatCurrency(selectedTract.homeValue2024)}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <h4 style={{ margin: '0 0 12px 0', color: '#94a3b8', fontSize: 13, textTransform: 'uppercase', letterSpacing: 1 }}>
+                    5-Year Change
+                  </h4>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <span style={{ color: '#64748b' }}>Income Change</span>
+                      <span style={{ fontWeight: 600, color: selectedTract.incomeChangePct > 0 ? '#22c55e' : '#ef4444' }}>
+                        {formatPercent(selectedTract.incomeChangePct)}
+                      </span>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <span style={{ color: '#64748b' }}>Rent Change</span>
+                      <span style={{ fontWeight: 600, color: selectedTract.rentChangePct > 30 ? '#ef4444' : '#f97316' }}>
+                        {formatPercent(selectedTract.rentChangePct)}
+                      </span>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <span style={{ color: '#64748b' }}>Black Pop. Δ</span>
+                      <span style={{ fontWeight: 600, color: selectedTract.blackPopChange < -10 ? '#ef4444' : selectedTract.blackPopChange < 0 ? '#f97316' : '#22c55e' }}>
+                        {selectedTract.blackPopChange !== null ? `${selectedTract.blackPopChange > 0 ? '+' : ''}${selectedTract.blackPopChange}%` : 'N/A'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <h4 style={{ margin: '0 0 12px 0', color: '#94a3b8', fontSize: 13, textTransform: 'uppercase', letterSpacing: 1 }}>
+                  Demographics (2024)
+                </h4>
+                <div style={{ display: 'flex', gap: 8, height: 24, borderRadius: 8, overflow: 'hidden' }}>
+                  <div 
+                    style={{ 
+                      width: `${selectedTract.pctBlack2024}%`, 
+                      background: '#3b82f6',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontSize: 11,
+                      fontWeight: 600
+                    }}
+                  >
+                    {selectedTract.pctBlack2024 > 15 ? `${selectedTract.pctBlack2024}% Black` : ''}
+                  </div>
+                  <div 
+                    style={{ 
+                      width: `${selectedTract.pctWhite2024}%`, 
+                      background: '#94a3b8',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontSize: 11,
+                      fontWeight: 600
+                    }}
+                  >
+                    {selectedTract.pctWhite2024 > 15 ? `${selectedTract.pctWhite2024}% White` : ''}
+                  </div>
+                  <div 
+                    style={{ 
+                      flex: 1, 
+                      background: '#475569',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontSize: 11,
+                      fontWeight: 600
+                    }}
+                  >
+                    {100 - selectedTract.pctBlack2024 - selectedTract.pctWhite2024 > 10 ? 'Other' : ''}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Footer */}
+      <footer style={{ marginTop: 40, textAlign: 'center', color: '#64748b', fontSize: 13 }}>
+        <p>Rhodes College Fellowship Project | Data: ACS 5-Year Estimates 2019 & 2024</p>
+        <p style={{ marginTop: 4 }}>Built by Kelsey Willingham | Data Analytics Major, Class of 2027</p>
+      </footer>
+    </div>
+  );
+}
